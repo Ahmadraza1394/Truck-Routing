@@ -1,0 +1,225 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #1a2233;
+  background: #eef1f6;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 360px;
+  flex-shrink: 0;
+  padding: 20px;
+  background: #fff;
+  border-right: 1px solid #dde3ec;
+  overflow-y: auto;
+}
+
+.sidebar h1 {
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+
+.tagline {
+  margin: 0 0 18px;
+  color: #68728a;
+  font-size: 13px;
+}
+
+.route-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.route-form label {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 4px;
+  color: #3a435a;
+}
+
+.route-form input,
+.route-form select {
+  padding: 8px 10px;
+  border: 1px solid #c6cedd;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.route-form button {
+  margin-top: 4px;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.route-form button:disabled {
+  background: #93a4c9;
+  cursor: default;
+}
+
+.error {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #fdeaea;
+  border: 1px solid #f2b8b8;
+  color: #b42318;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.route-list {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.route-card {
+  border: 1px solid #d5dce8;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.route-card.active {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+}
+
+.route-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.badge {
+  background: #1a8f4c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.route-stats {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  color: #4a5571;
+  margin-bottom: 8px;
+}
+
+.risk-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #e4e9f1;
+}
+
+.risk-bar-seg {
+  height: 100%;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 12px;
+  color: #4a5571;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.content {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.map {
+  flex: 1;
+  width: 100%;
+}
+
+.placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8893a8;
+  font-size: 15px;
+}
+
+.heatmap-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  background: #fff;
+  border-top: 1px solid #dde3ec;
+}
+
+.heatmap-controls input[type="range"] {
+  flex: 1;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hour-label {
+  font-size: 13px;
+  color: #4a5571;
+  min-width: 150px;
+  text-align: right;
+}
+
+.popup {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.popup strong {
+  display: block;
+  margin-bottom: 4px;
+}
