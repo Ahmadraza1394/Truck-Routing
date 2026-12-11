@@ -49,24 +49,26 @@ def plan_route(request):
     sampled = [routing.sample_checkpoints(r, interval) for r in raw_routes[:3]]
 
     # One weather request covering every checkpoint on every route.
-    points = [(c["lat"], c["lon"]) for s in sampled for c in s["checkpoints"]]
+    points = []
+    ranges = []
+    for s in sampled:
+        start = len(points)
+        points.extend((c["lat"], c["lon"]) for c in s["checkpoints"])
+        ranges.append((start, len(points)))
     max_eta = max((c["eta_offset_sec"] for s in sampled for c in s["checkpoints"]), default=0)
     days = _forecast_days(departure, max_eta)
 
     try:
         forecasts = providers.weather(points, days)
-    except providers.ProviderError as exc:
-        return JsonResponse({"error": str(exc), "points": len(points), "days": days}, status=502)
-    except Exception as exc:
-        return JsonResponse({"error": f"weather call failed: {type(exc).__name__}: {exc}"}, status=502)
+    except Exception:
+        return JsonResponse({"error": "The weather service was unavailable. Try again."}, status=502)
 
-    idx = 0
     routes_out = []
     for i, s in enumerate(sampled):
+        start, _ = ranges[i]
         enriched = []
-        for c in s["checkpoints"]:
-            wind, rain, snow = _weather_at(forecasts[idx], departure + timedelta(seconds=c["eta_offset_sec"]))
-            idx += 1
+        for j, c in enumerate(s["checkpoints"]):
+            wind, rain, snow = _weather_at(forecasts[start + j], departure + timedelta(seconds=c["eta_offset_sec"]))
             level, parts = risk.classify(wind, rain, snow, load_lb)
             eta = departure + timedelta(seconds=c["eta_offset_sec"])
             enriched.append(
@@ -87,7 +89,8 @@ def plan_route(request):
     best = _rank(routes_out)
     routes_out[best]["recommended"] = True
 
-    heatmap = _build_heatmap(raw_routes[best], departure)
+    bstart, bend = ranges[best]
+    heatmap = _build_heatmap(sampled[best]["checkpoints"], forecasts[bstart:bend], departure)
 
     return JsonResponse(
         {
@@ -174,15 +177,10 @@ def _rank(routes_out):
     return best
 
 
-def _build_heatmap(route, departure):
-    points = routing.corridor_points(route)
-    coords = [(lat, lon) for lat, lon in points]
-    days = _forecast_days(departure, 0)
-    forecasts = providers.weather(coords, days)
-
+def _build_heatmap(checkpoints, forecasts, departure):
     hours = list(range(0, 49))
     grid = []
-    for p, forecast in zip(points, forecasts):
+    for c, forecast in zip(checkpoints, forecasts):
         hourly = forecast["hourly"]
         times = hourly["time"]
         t0 = datetime.fromisoformat(times[0]).replace(tzinfo=timezone.utc)
@@ -198,7 +196,7 @@ def _build_heatmap(route, departure):
                 key=risk.score,
             )
             series.append(round(risk.score(level) / 4, 2))
-        grid.append({"lat": p[0], "lon": p[1], "intensity": series})
+        grid.append({"lat": c["lat"], "lon": c["lon"], "intensity": series})
 
     return {"hours": hours, "points": grid}
 

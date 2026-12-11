@@ -72,16 +72,3 @@ def sample_checkpoints(route, interval_miles):
         "total_duration_sec": cum_dur[-1],
         "checkpoints": checkpoints,
     }
-
-
-def corridor_points(route, max_points=18):
-    coords = route["geometry"]["coordinates"]
-    if len(coords) <= max_points:
-        step = 1
-    else:
-        step = len(coords) // max_points
-    points = [[lat, lon] for lon, lat in coords[::step]]
-    last = coords[-1]
-    if points[-1] != [last[1], last[0]]:
-        points.append([last[1], last[0]])
-    return points
