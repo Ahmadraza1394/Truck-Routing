@@ -102,7 +102,13 @@ def weather(points, forecast_days):
         headers=HEADERS,
         timeout=TIMEOUT,
     )
-    r.raise_for_status()
+    if r.status_code != 200:
+        reason = ""
+        try:
+            reason = r.json().get("reason", "")
+        except ValueError:
+            reason = r.text[:200]
+        raise ProviderError(f"weather {r.status_code}: {reason}")
     data = r.json()
     # Open-Meteo returns a list when several locations are requested, an object for one.
     return data if isinstance(data, list) else [data]

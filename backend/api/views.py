@@ -55,8 +55,10 @@ def plan_route(request):
 
     try:
         forecasts = providers.weather(points, days)
-    except Exception:
-        return JsonResponse({"error": "The weather service was unavailable. Try again."}, status=502)
+    except providers.ProviderError as exc:
+        return JsonResponse({"error": str(exc), "points": len(points), "days": days}, status=502)
+    except Exception as exc:
+        return JsonResponse({"error": f"weather call failed: {type(exc).__name__}: {exc}"}, status=502)
 
     idx = 0
     routes_out = []
