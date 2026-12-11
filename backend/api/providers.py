@@ -9,17 +9,52 @@ class ProviderError(Exception):
 
 
 def geocode(query, limit=1):
-    r = requests.get(
-        "https://nominatim.openstreetmap.org/search",
-        params={"q": query, "format": "json", "limit": limit, "addressdetails": 0},
-        headers=HEADERS,
-        timeout=TIMEOUT,
-    )
-    r.raise_for_status()
-    results = r.json()
-    if not results:
+    items = _geocode_open_meteo(query, limit)
+    if not items:
+        items = _geocode_nominatim(query, limit)
+    if not items:
         raise ProviderError(f"Could not find a location for '{query}'.")
-    items = [
+    return items if limit > 1 else items[0]
+
+
+def _geocode_open_meteo(query, limit):
+    name = query.split(",")[0].strip() or query
+    try:
+        r = requests.get(
+            "https://geocoding-api.open-meteo.com/v1/search",
+            params={"name": name, "count": limit, "language": "en", "format": "json"},
+            headers=HEADERS,
+            timeout=TIMEOUT,
+        )
+        r.raise_for_status()
+        results = r.json().get("results") or []
+    except requests.RequestException:
+        return []
+    return [
+        {
+            "label": ", ".join(
+                p for p in [item.get("name"), item.get("admin1"), item.get("country_code")] if p
+            ),
+            "lat": float(item["latitude"]),
+            "lon": float(item["longitude"]),
+        }
+        for item in results
+    ]
+
+
+def _geocode_nominatim(query, limit):
+    try:
+        r = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={"q": query, "format": "json", "limit": limit, "addressdetails": 0},
+            headers=HEADERS,
+            timeout=TIMEOUT,
+        )
+        r.raise_for_status()
+        results = r.json()
+    except requests.RequestException:
+        return []
+    return [
         {
             "label": item["display_name"],
             "lat": float(item["lat"]),
@@ -27,7 +62,6 @@ def geocode(query, limit=1):
         }
         for item in results
     ]
-    return items if limit > 1 else items[0]
 
 
 def routes(origin, destination, count=3):
